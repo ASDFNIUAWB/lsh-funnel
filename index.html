@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>直播漏斗侦探 v2 · 运营诊断台</title>
+<style>
+:root{--bg:#070a0f;--pnl:#0d131b;--line:#1c2733;--line2:#26333f;--dim:#7d8c9d;--txt:#dbe6f2;--acc:#ffb020;--good:#34d399;--warn:#f5b942;--bad:#f87171;--cy:#38bdf8}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:radial-gradient(1200px 600px at 70% -10%,#0f1a26 0%,#070a0f 60%);color:var(--txt);font:14px/1.6 "Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px;max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);align-self:center}
+h1{font-size:17px;letter-spacing:.5px;margin:0;font-weight:700}
+.tag{font-size:11px;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:2px 8px}
+.mode{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.mode button{background:transparent;border:0;color:var(--dim);padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.mode button.on{background:var(--acc);color:#20160a;font-weight:700}
+.tabs{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:8px 12px 9px;font-size:13px;cursor:pointer;font-family:inherit}
+.tabs button.on{color:var(--txt);border-bottom-color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 30px;display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{min-width:0;background:linear-gradient(180deg,var(--pnl) 0%,#0b1118 100%);border:1px solid var(--line);border-radius:14px;padding:14px}
+.p-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.p-h h2{font-size:14px;margin:0;font-weight:700}
+.dim{color:var(--dim);font-size:12px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.fld{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--dim)}
+.fld.full{grid-column:1 / -1}
+.fld i{font-style:normal;color:#5d6b7a;font-size:11px}
+.fld input,.fld textarea{min-width:0;background:#080d13;border:1px solid var(--line2);border-radius:8px;padding:8px 9px;color:var(--txt);font-size:14px;font-family:ui-monospace,Consolas,monospace;outline:none;width:100%}
+.fld textarea{font-family:inherit;font-size:13px;resize:vertical;min-height:44px}
+.fld input:focus,.fld textarea:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,176,32,.12)}
+.grp{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.grp h3{font-size:12px;color:var(--dim);margin:0 0 2px;font-weight:600}
+.grp p{font-size:11px;color:#5f6f7f;margin:0 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;color:var(--dim);cursor:pointer;user-select:none;background:#0a1017}
+.chip.on{border-color:var(--bad);color:#ffb3b3;background:rgba(248,113,113,.08)}
+.chip.c2.on{border-color:var(--acc);color:#ffd089;background:rgba(255,176,32,.08)}
+.row-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{background:#141d27;border:1px solid var(--line2);color:var(--txt);border-radius:9px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:#3a4b5c}
+.btn.primary{background:linear-gradient(180deg,#ffc14d,#f5a614);border-color:#f5a614;color:#20160a;font-weight:700}
+.btn.ghost{background:transparent}
+.base-line{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--dim)}
+select{flex:1;background:#080d13;border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:7px 8px;font-size:12px;font-family:inherit}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.card{padding:16px}
+.empty{color:var(--dim);text-align:center;padding:44px 12px;font-size:13px;line-height:2}
+.verdict{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin-bottom:14px}
+.vtag{font-size:11px;color:var(--acc);letter-spacing:1px;margin-bottom:2px}
+.verdict h2{font-size:19px;line-height:1.45;margin:0 0 4px}
+.verdict p{margin:0;color:var(--dim);font-size:12.5px}
+.alert{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.07);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.alert b{color:#ff9b9b;display:block;margin-bottom:3px;font-size:13px}
+.alert p{margin:0;font-size:12.5px;color:#d9b7b7}
+.sect{font-size:12px;color:var(--dim);letter-spacing:1px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.sect:after{content:"";flex:1;height:1px;background:var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.kpi b{display:block;font-size:17px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.3px}
+.kpi span{font-size:11px;color:var(--dim)}
+.decomp{background:#0a1017;border:1px solid var(--line);border-radius:12px;padding:12px}
+.drow{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:7px}
+.drow span{width:34px;color:var(--dim);flex:0 0 auto}
+.drow b{width:62px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;flex:0 0 auto}
+.drow .dbar{flex:1;height:7px;background:#0f1720;border-radius:99px;overflow:hidden;display:flex}
+.drow .dbar i{display:block;height:100%;border-radius:99px;background:var(--bad)}
+.drow .dbar i.pos{background:var(--good)}
+.drow em{font-style:normal;color:#5f6f7f;font-size:11px;width:78px;text-align:right;flex:0 0 auto}
+.dline{font-size:12.5px;color:#a9b8c8;margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line2)}
+.dline b{color:var(--txt)}
+.stages{display:flex;flex-direction:column;gap:9px}
+.st{background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.st.hot{border-color:rgba(248,113,113,.4)}
+.st-h{display:flex;align-items:center;gap:8px;font-size:13px}
+.st-h b{font-weight:600;flex:1;min-width:0}
+.st-h .owner{font-size:10.5px;color:#5f6f7f;border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.st-h .v{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.pill{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid transparent;flex:0 0 auto}
+.pill.good{color:var(--good);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3)}
+.pill.warn{color:var(--warn);background:rgba(245,185,66,.1);border-color:rgba(245,185,66,.3)}
+.pill.bad{color:var(--bad);background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3)}
+.bar{height:5px;background:#0f1720;border-radius:99px;margin:7px 0 5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+.st-m{font-size:11.5px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 10px}
+.st-m em{font-style:normal;color:#9fb0c2}
+.st-m .neg{color:#ff9b9b}
+details.teach{margin-top:8px;border-top:1px dashed var(--line2);padding-top:7px}
+details.teach summary{font-size:11.5px;color:var(--cy);cursor:pointer;outline:none}
+.teach-body{font-size:12px;color:#a8b7c7;line-height:1.75;padding-top:6px}
+.teach-body p{margin:0 0 6px}
+.teach-body b{color:#dbe6f2;font-weight:600}
+.teach-body .hot{color:#ffd089}
+.rx{background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.rx-h{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px}
+.rx-h b{flex:1}
+.rx-h .money{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--good)}
+.badge{font-size:10px;border-radius:5px;padding:1px 6px;background:var(--acc);color:#20160a;font-weight:700}
+.badge.alt{background:transparent;border:1px solid var(--line2);color:var(--dim);font-weight:400}
+.rx p{margin:0;font-size:12.5px;color:#c3d0dd;line-height:1.65}
+.rx .rx-v{font-size:11.5px;color:#5f6f7f;margin-top:4px}
+.note{font-size:11px;color:#5f6f7f;margin-top:12px;line-height:1.7;border-top:1px dashed var(--line2);padding-top:9px}
+.card-foot{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:#4f5e6e;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;padding:5px 6px;border-bottom:1px solid var(--line2)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.mini{background:transparent;border:1px solid var(--line2);color:var(--dim);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;font-family:inherit;margin-right:4px}
+.mini:hover{color:var(--txt);border-color:#3a4b5c}
+.spark{display:flex;align-items:flex-end;gap:3px;height:38px;margin:6px 0 12px}
+.spark i{flex:1;background:#1d4b64;border-radius:2px 2px 0 0;min-height:2px}
+.spark i.on{background:var(--cy)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#182430;border:1px solid #2c3d4e;color:var(--txt);padding:9px 14px;border-radius:10px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 34px;color:#4d5b69;font-size:11px;line-height:1.8}
+.hidden{display:none!important}
+.modehint{max-width:1180px;margin:0 auto;padding:0 18px 8px;font-size:11.5px;color:#5f6f7f}
+.decide{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+@media(max-width:640px){.decide{grid-template-columns:1fr}}
+.decide div{background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.decide b{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-bottom:3px}
+.decide span{font-size:13px;color:var(--txt);line-height:1.6}
+.vt td,.vt th{padding:6px 5px;font-size:12px}
+.throw{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px}
+@media(max-width:640px){.throw{grid-template-columns:1fr 1fr}}
+.thn{font-size:13px;color:var(--txt)}
+.thn em{font-style:normal;font-size:10px;color:#5f6f7f;border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-left:6px}
+.throw label{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.thin{width:66px;background:#080d13;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;color:var(--txt);font-family:ui-monospace,Consolas,monospace;font-size:12.5px;text-align:right}
+.throw i{font-style:normal;color:#5f6f7f;font-size:11px}
+.method{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.method section{background:linear-gradient(180deg,var(--pnl) 0%,#0b1118 100%);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.method h2{font-size:16px;margin:0 0 8px}
+.method h3{font-size:13.5px;margin:14px 0 6px;color:var(--acc)}
+.method p,.method li{font-size:13px;color:#b8c6d6;line-height:1.85}
+.method ul,.method ol{margin:6px 0;padding-left:20px}
+.method b{color:var(--txt)}
+.method .hl{color:var(--acc)}
+.method table{margin:8px 0}
+.method td,.method th{padding:7px 8px}
+.method .kbd{font-family:ui-monospace,Consolas,monospace;background:#0a1017;border:1px solid var(--line2);border-radius:5px;padding:0 5px;font-size:12px}
+.method .quote{border-left:2px solid var(--acc);padding:2px 0 2px 10px;color:#c9d6e4;margin:8px 0}
+@media print{
+body{background:#fff;color:#111}
+.no-print{display:none!important}
+.wrap{display:block;max-width:none;padding:0}
+.panel{border-color:#ddd;background:#fff;box-shadow:none;padding:10px 0}
+.card{padding:0}
+.verdict h2{color:#111;font-size:17px}
+.verdict p,.st-m,.dim,.note,.card-foot,.st-m em{color:#555}
+.kpi,.st,.rx,.decomp,.alert{border-color:#ddd;background:#fff}
+.kpi b,.st-h .v,.rx p,.st{color:#111}
+.bar,.drow .dbar{background:#eee}
+.hist,.tabs{display:none}
+
+}
+</style>
+</head>
+<body class="newbie">
+<header class="hdr no-print">
+  <div class="brand"><span class="dot"></span><h1>直播漏斗侦探</h1><span class="tag">v2 · 运营诊断台</span></div>
+  <div class="mode"><button id="mNew" class="on">新手模式</button><button id="mVet">老手模式</button></div>
+</header>
+<div class="modehint no-print" id="modeHint">新手模式：每个环节都解释「为什么、怎么查」，适合刚上手。切到老手模式只看结论和动作。</div>
+<nav class="tabs no-print">
+  <button data-tab="diag" class="on">诊断</button>
+  <button data-tab="how">方法（怎么看）</button>
+  <button data-tab="hist">历史</button>
+  <button data-tab="rules">依据（阈值与公式）</button>
+</nav>
+<main id="tab-diag" class="wrap">
+  <section class="panel no-print">
+    <div class="p-h"><h2>本场数据</h2><span class="dim">留空的会跳过</span></div>
+    <div class="fields" id="fields"></div>
+    <div class="grp"><h3>先排雷：这场有没有异常</h3><p>有任何一项，先处理它，下面的指标只作参考</p><div class="chips" id="flags"></div></div>
+    <div class="grp"><h3>这场跟上一场比，变了什么</h3><p>勾上之后，系统会优先怀疑这些原因</p><div class="chips" id="chips"></div></div>
+    <div class="base-line"><label for="baseSel">对比基准</label><select id="baseSel"></select></div>
+    <div class="row-btns"><button class="btn primary" id="btnRun">出诊断</button><button class="btn" id="btnDemo">填示例</button><button class="btn ghost" id="btnClear">清空</button></div>
+  </section>
+  <section class="card panel" id="card">
+    <div class="tools no-print"><button class="btn" id="btnSave">保存本场</button><button class="btn" id="btnPrint">打印 / 存 PDF</button><button class="btn" id="btnCopy">复制成文字</button><button class="btn" id="btnAI">复制给 AI</button></div>
+    <div id="cardBody"><div class="empty">填左边的数据，点「出诊断」。<br>第一次用可以先点「填示例」，看看它怎么想。<br><span class="dim">没有历史场次也能用，会按经验线判。</span></div></div>
+  </section>
+</main>
+<section id="tab-how" class="method hidden">
+  <section>
+    <h2>先记住一句话：直播是乘法，不是加法</h2>
+    <p>GMV = <b>进入人数</b> × <b>进入→成交率</b> × <b>客单价</b>。而那个转化率，又是六环相乘：曝光→进入、停留、进入→商品曝光、商品曝光→点击、点击→成交、退款。</p>
+    <p>所以：任何一环掉一半，GMV 就掉一半。修「漏得最多、又最容易修」的那一环，永远比修「看起来最差」的那一环划算。</p>
+    <div class="quote">新手最常见的错误：一上来就改话术。老手第一件事是问：这场有没有雷？是没人来，还是来了不买？</div>
+  </section>
+  <section>
+    <h2>三层诊断：顺序不能反</h2>
+    <h3>第一层 排雷（一票否决）</h3>
+    <p>违规提醒、商品下架或库存为零、价格优惠配错、断播卡顿、投流停投。这五件事只要中一件，其他指标全部不作数——先处理它，再谈优化。</p>
+    <h3>第二层 定性：是没人来、来了不买、还是买得少</h3>
+    <p>把 GMV 的变化拆成三个乘数：流量（进入人数）、转化（进入→成交）、客单价。三个数一比，方向就定了：流量掉了就去修素材和投流；转化掉了就去修承接和货盘；客单掉了就看机制和组合装。</p>
+    <h3>第三层 定位：六环里漏在哪一环</h3>
+    <p>找到那一环，再问三个原因，而不是十个。每个原因都要能对应到一个「下一场可以验证的数据」，否则就是猜。</p>
+    <h3>最后 开处方：一次只改一个变量</h3>
+    <p>同时改封面、价格和话术，下一场数据好了你也不知道是谁的功劳，坏了也不知道是谁的锅。改一个，下一场只看一个验证指标。</p>
+  </section>
+  <section>
+    <h2>六环责任表：每一环该找谁</h2>
+    <table><thead><tr><th>环节</th><th>谁负责</th><th>低了先看什么</th></tr></thead><tbody>
+      <tr><td>曝光 → 进入</td><td>素材 / 投流</td><td>封面标题、人群标签、开播时段</td></tr>
+      <tr><td>平均停留</td><td>主播 / 场控</td><td>前 5 秒、讲品节奏、福袋位置</td></tr>
+      <tr><td>进入 → 商品曝光</td><td>中控 / 场控</td><td>讲品排期、有没有点开商品卡</td></tr>
+      <tr><td>商品曝光 → 点击</td><td>货盘 / 价格</td><td>主图、机制、对比演示、竞品价</td></tr>
+      <tr><td>点击 → 成交</td><td>主播 / 客服</td><td>逼单、信任、支付门槛</td></tr>
+      <tr><td>退款率</td><td>货品 / 服务</td><td>预期管理、物流、售后</td></tr>
+    </tbody></table>
+  </section>
+  <section>
+    <h2>新手十条铁律</h2>
+    <ol>
+      <li>先排雷，再看指标。</li>
+      <li>先看趋势，再看单点。单场异常别急着改结构。</li>
+      <li>先修影响最大的，不先修最差的。</li>
+      <li>一次只改一个变量，下一场只看一个验证指标。</li>
+      <li>不要拿行业均值判自己，用自己最近 10 场的中位数。</li>
+      <li>率一定要看分母。曝光口径一变，所有率都变。</li>
+      <li>停留是承接的地基，地基塌了后面全白搭。</li>
+      <li>点击率是货盘和价格的照妖镜。</li>
+      <li>成交率多数时候是信任问题，不是价格问题。</li>
+      <li>退款率是预期管理，话术说过头，退款会回来找你。</li>
+    </ol>
+  </section>
+  <section>
+    <h2>口径表：别用错分母</h2>
+    <table><thead><tr><th>指标</th><th>口径</th></tr></thead><tbody>
+      <tr><td>曝光人数</td><td>直播间封面被推荐到的去重人数</td></tr>
+      <tr><td>进入人数</td><td>点进直播间的去重人数（不是观看人次）</td></tr>
+      <tr><td>进入率</td><td>进入 ÷ 曝光</td></tr>
+      <tr><td>平均停留</td><td>人均观看时长，单位秒</td></tr>
+      <tr><td>商品曝光人数</td><td>看到过商品卡的去重人数，不是次数</td></tr>
+      <tr><td>商品点击人数</td><td>点过商品卡的去重人数</td></tr>
+      <tr><td>成交人数</td><td>去重支付买家数</td></tr>
+      <tr><td>进入→成交</td><td>成交人数 ÷ 进入人数</td></tr>
+      <tr><td>UV 产值</td><td>GMV ÷ 进入人数，一个人平均贡献多少钱</td></tr>
+      <tr><td>客单价</td><td>GMV ÷ 成交人数</td></tr>
+      <tr><td>退款率</td><td>退款金额 ÷ 成交金额（以后台口径为准）</td></tr>
+    </tbody></table>
+    <p class="dim">口径不一致时，所有率都会失真。换后台、换报表前先对一遍分母。</p>
+  </section>
+  <section>
+    <h2>开播前 / 中 / 后检查清单</h2>
+    <h3>开播前</h3>
+    <ul><li>所有商品卡上架、库存不为 0、价格和优惠核对一遍</li><li>封面和标题有没有产品本体加一句利益点</li><li>福袋、红包、优惠券配置好</li><li>客服自动回复配好香型、发货、售后</li><li>千川计划预算和定向确认，别开播才发现停投</li></ul>
+    <h3>开播中</h3>
+    <ul><li>前 5 秒给钩子，不要先讲品牌故事</li><li>每 20 分钟过一次主推品，讲解时点开商品卡</li><li>掉人点发福袋，发之前先喊一轮互动</li><li>违禁词自查：最、第一、治疗、百分之百</li><li>盯库存和价格，别让主播讲一个已经下架的链接</li></ul>
+    <h3>播后</h3>
+    <ul><li>先看异常，再看量率价</li><li>定位到六环里的一环，写下三个候选原因</li><li>只定一个改动，写清下一场看哪个数</li><li>保存本场，攒够 10 场后换成自己的中位数基准</li></ul>
+  </section>
+  <section>
+    <h2>六个常见误区</h2>
+    <ul>
+      <li><b>用观看人次算进入率。</b>分母错了，率会虚高。</li>
+      <li><b>GMV 一跌就怪主播。</b>先看是流量掉了还是转化掉了。</li>
+      <li><b>同时改三个变量。</b>数据好了不知道谁的功劳，坏了不知道谁的锅。</li>
+      <li><b>拿单场当趋势。</b>至少看 3 场，再看 10 场。</li>
+      <li><b>拿别人的阈值套自己的账号。</b>阶段不同，基准不同。</li>
+      <li><b>把商品曝光次数当人数。</b>次数除人数，点击率会算低。</li>
+    </ul>
+  </section>
+</section>
+<section id="tab-hist" class="method hidden">
+  <section>
+    <div class="p-h"><h2>历史场次</h2><span class="dim" id="histCount"></span></div>
+    <div class="spark" id="spark"></div>
+    <div id="hist"></div>
+  </section>
+</section>
+<section id="tab-rules" class="method hidden">
+  <section>
+    <h2>它到底凭什么下判断</h2>
+    <p>三样东西：<b>你填的原始数</b>、下面这张<b>阈值表</b>、一套<b>固定公式</b>。没有外部行业数据，也没有 AI 参与。</p>
+    <div class="quote">默认阈值是我按车载香薰店播的常见区间估的，不是官方标准，也不是你账号的实测。这是它最该被质疑的地方——所以下面全部可改、可校准。</div>
+    <h3>1. 阈值（可以直接改）</h3>
+    <div id="thBox"></div>
+    <div class="row-btns" style="margin-top:10px">
+      <button class="btn primary" id="btnThSave">保存阈值</button>
+      <button class="btn" id="btnThCal">用我最近 10 场校准</button>
+      <button class="btn ghost" id="btnThReset">恢复默认</button>
+    </div>
+    <p class="dim" id="thNote" style="margin-top:8px"></p>
+    <h3>2. 公式与规则（写死的部分）</h3>
+    <ul>
+      <li><b>率</b>：进入率 = 进入 ÷ 曝光；商品曝光率 = 商品曝光 ÷ 进入；点击率 = 点击 ÷ 商品曝光；成交率 = 成交 ÷ 点击；进入→成交 = 成交 ÷ 进入；UV 产值 = GMV ÷ 进入；客单价 = GMV ÷ 成交。</li>
+      <li><b>三色判定</b>：≥ 好线 = 好；在差线与好线之间 = 注意；低于差线 = 差。退款率反向（越低越好）。</li>
+      <li><b>影响金额</b>（只有 4 个乘数环节算）：GMV ×（基准率 ÷ 本场率 − 1），只取正值。意思是：这一环补回基准，能多卖多少钱。</li>
+      <li><b>量率价拆解</b>：分别取 ln(本场 ÷ 基准) 的流量、转化、客单三个对数，谁占比最大，就说主要是谁的问题。</li>
+      <li><b>漏点排序</b>：有基准时按影响金额降序；没基准时按「离差线的相对距离」降序。</li>
+      <li><b>处方</b>：主改 = 最大漏点里排第一的「今晚」动作；备选 = 同环节第二个 + 次大漏点第一个；有异常时排雷置顶，只留一个次改。</li>
+      <li><b>不计金额</b>：平均停留、退款率只判状态，不算影响金额（它们不是乘数环节）。</li>
+    </ul>
+    <h3>3. 它不会做的事</h3>
+    <ul>
+      <li>不预测 GMV，不判断主播状态、竞品动作这类不进数字的事。</li>
+      <li>不调用外部数据，不联网；除非你点「复制给 AI」。</li>
+      <li>不学习你的历史——除了「基准」和「用历史校准阈值」这两处，都是你主动触发的。</li>
+    </ul>
+  </section>
+</section>
+<footer class="no-print">判定阈值是车载香薰店播的经验值，非官方标准；用你自己最近 10 场的中位数校准最准（基准里可选）。<br>数据只写入本机 localStorage，不上传。需要带走就「复制成文字」或打印成 PDF。</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  "use strict";
+  function num(v){
+    if(v===null||v===undefined) return null;
+    var s=String(v).trim();
+    s=s.split(",").join("").split("，").join("").split(" ").join("");
+    if(s.slice(-1)==="%") s=s.slice(0,-1);
+    if(!s) return null;
+    var m=1, last=s.slice(-1);
+    if(last==="万"||last==="w"||last==="W"){ m=10000; s=s.slice(0,-1); }
+    var n=parseFloat(s);
+    return isFinite(n)? n*m : null;
+  }
+  function div(a,b){ return (a!==null&&b!==null&&b>0)? a/b : null; }
+  var TH={
+    enterRate:{good:0.10,bad:0.05,label:"曝光 → 进入",unit:"%",reverse:false},
+    stay:{good:60,bad:30,label:"平均停留",unit:"秒",reverse:false},
+    goodsRate:{good:0.50,bad:0.30,label:"进入 → 看到商品",unit:"%",reverse:false},
+    clickRate:{good:0.10,bad:0.05,label:"商品曝光 → 点击",unit:"%",reverse:false},
+    convRate:{good:0.08,bad:0.03,label:"点击 → 成交",unit:"%",reverse:false},
+    refund:{good:0.20,bad:0.30,label:"退款率（越低越好）",unit:"%",reverse:true}
+  };
+  var MUL=["enterRate","goodsRate","clickRate","convRate"];
+  var STAGES=[
+    {k:"enterRate",name:"曝光 → 进入",owner:"素材 / 投流",
+      why:"刷到的人愿不愿意点进来。它决定你有没有人，是整条链的入口。",
+      causes:[
+        {t:"封面或标题没给利益点，看不出为什么要点",tag:"cover"},
+        {t:"人群跑偏：投流定向变了，或者自然流标签被打乱",tag:"ad"},
+        {t:"开播时段撞车，曝光被大主播或大促稀释",tag:"comp"},
+        {t:"曝光口径变了（推荐卡、搜索、同城都算进来了）",tag:""}
+      ],
+      check:"千川计划的点击率、人群画像，改了封面前后的对比",
+      acts:[
+        {w:"今晚",t:"封面换成产品本体加一句利益点，前 3 秒就能看懂，别用纯文字海报"},
+        {w:"今晚",t:"人群包收窄回车载用品和香薰兴趣，别跑泛人群"},
+        {w:"下一场",t:"错峰开播，或者开播前 30 分钟发一条短视频预热"}
+      ],
+      verify:"下一场先回到 8%，再到 10%",
+      myth:"曝光涨了进入没涨，说明素材只买到曝光，没买到点击。"},
+    {k:"stay",name:"平均停留",owner:"主播 / 场控",
+      why:"停留是承接的地基。人进来了留不住，后面每一环都白搭。",
+      causes:[
+        {t:"前 5 秒没钩子，先讲品牌故事或念参数",tag:""},
+        {t:"画面、灯光、声音第一印象差，划走了",tag:""},
+        {t:"讲品节奏散，没有固定的讲品和福利循环",tag:""},
+        {t:"刚换了主播，节奏和话术还没接上",tag:"host"}
+      ],
+      check:"5 秒和 30 秒留存，回看掉人点那几分钟的录屏",
+      acts:[
+        {w:"今晚",t:"前 5 秒直接上价格锚点加手持实物，不要铺垫"},
+        {w:"今晚",t:"每 15 分钟一个固定循环：讲品、演示、逼单，中控按表提醒"},
+        {w:"下一场",t:"福袋和红包卡在掉人点发，开播 5 分钟和 20 分钟各一次"}
+      ],
+      verify:"下一场看平均停留有没有回到 60 秒以上",
+      myth:"停留高不等于成交高，可能是挂着不听。"},
+    {k:"goodsRate",name:"进入 → 看到商品",owner:"中控 / 场控",
+      why:"讲品覆盖。人进来了却没看到商品，等于没讲。",
+      causes:[
+        {t:"讲品排期漏品，主推品一天没讲几次",tag:"goods"},
+        {t:"讲解时没点开商品卡，观众不知道去哪点",tag:""},
+        {t:"商品卡被下架或库存为零，曝光打空",tag:"off"},
+        {t:"上了新品但没排进讲解表",tag:"new"}
+      ],
+      check:"每个品的曝光人数和讲解时长对不对得上",
+      acts:[
+        {w:"今晚",t:"每 20 分钟过一次主推品，中控口播右下角小黄车几号链接"},
+        {w:"今晚",t:"讲品前先检查商品卡状态和库存，别讲一个下架的链接"},
+        {w:"下一场",t:"排一张讲品表：每个品的时段、过品次数、谁负责点卡片"}
+      ],
+      verify:"下一场先回到 40%，再到 50%",
+      myth:"商品曝光是人数不是次数，别拿次数除人数。"},
+    {k:"clickRate",name:"商品曝光 → 点击",owner:"货盘 / 价格",
+      why:"货盘和价格的照妖镜。看到的人愿不愿意点，全在这一环。",
+      causes:[
+        {t:"主图是白底图，看不出使用场景",tag:"cover"},
+        {t:"价格没优势，或者优惠机制讲不清",tag:"price"},
+        {t:"讲解没有对比，观众不知道差别",tag:""},
+        {t:"竞品同款在打大促，价格被正面压住",tag:"comp"}
+      ],
+      check:"点击率分品看、主图 AB、到手价和竞品摆在一起比",
+      acts:[
+        {w:"今晚",t:"主图换成车内实拍加香型和留香时长，别用白底图"},
+        {w:"今晚",t:"加限时券或赠品，把到手价直接打在贴片和口播里"},
+        {w:"下一场",t:"做一次对比演示：同价位两款喷在试香纸上，镜头怼近现场闻"}
+      ],
+      verify:"下一场先回到 8%，再到 10%",
+      myth:"点击率高但成交低，问题在信任不在货。"},
+    {k:"convRate",name:"点击 → 成交",owner:"主播 / 客服",
+      why:"信任和逼单。点了还不买，通常是想买但不敢，或者还不急。",
+      causes:[
+        {t:"没有紧迫感，库存和活动都说得含糊",tag:"price"},
+        {t:"评价少、信任不足，观众在等别人先买",tag:""},
+        {t:"客服响应慢，问香型问发货没人回",tag:""},
+        {t:"刚换货盘或换主播，卖点没讲透",tag:"goods"}
+      ],
+      check:"下单未支付率、客服响应时长、差评里的关键词",
+      acts:[
+        {w:"今晚",t:"库存紧迫要真实：这个香型只剩 200 单，拍完下架"},
+        {w:"今晚",t:"把客服自动回复配好香型、发货、售后，减少拍下前的犹豫"},
+        {w:"下一场",t:"上组合装或礼盒拉客单，配运费险降低决策成本"}
+      ],
+      verify:"下一场先回到 6%，再到 8%，同时看退款有没有涨",
+      myth:"别用降价解决所有成交问题，会伤客单和退款。"},
+    {k:"refund",name:"退款率",owner:"货品 / 服务",
+      why:"预期管理。卖出去又退回来，直接吃利润和体验分。",
+      causes:[
+        {t:"话术说过头，留香时长和适用场景夸张",tag:""},
+        {t:"物流慢、包装破损，体验在收货那刻崩",tag:""},
+        {t:"香型不符预期，闻起来和描述不一样",tag:""},
+        {t:"大促冲动下单，冷静后集中退",tag:"peak"}
+      ],
+      check:"退款原因分布、退款 Top1 单品、发货时效",
+      acts:[
+        {w:"今晚",t:"讲清适用场景和留香时长，别把持久 30 天说过头"},
+        {w:"下一场",t:"发货附开箱卡和使用说明，售后主动触达"},
+        {w:"本周",t:"拉退款原因分布，把 Top1 原因写进详情页首屏"}
+      ],
+      verify:"接下来两场看退款率有没有回到 20% 以下",
+      myth:"退款率低不等于没问题，可能只是还没到退款周期。"}
+  ];
+  var CHIPS=[
+    {k:"host",l:"换了主播"},{k:"goods",l:"换了货盘"},{k:"price",l:"改价 / 改机制"},
+    {k:"ad",l:"投流调整"},{k:"cover",l:"改了封面 / 主图"},{k:"comp",l:"竞品大促"},
+    {k:"new",l:"上了新品"},{k:"peak",l:"节假日 / 大促"}
+  ];
+  var FLAGS=[
+    {k:"rule",l:"违规提醒",msg:"先确认违规类型和处罚范围（警告、限流、商品下架）。没处理前，所有率都不作数。"},
+    {k:"off",l:"商品下架 / 库存为零",msg:"先检查商品卡状态和库存。曝光全打到空链接上，点击和成交一定塌。"},
+    {k:"pricebug",l:"价格 / 优惠配错",msg:"先核对到手价、券叠加、限购。价格错了，转化数据没有参考价值。"},
+    {k:"cut",l:"断播 / 卡顿",msg:"先看断播时长和时段，把那一段剔掉再跟基准比。"},
+    {k:"adstop",l:"投流停投 / 超预算",msg:"先看千川消耗曲线。停投后自然流接不住，流量会断崖。"}
+  ];
+  function stageByKey(k){ for(var i=0;i<STAGES.length;i++){ if(STAGES[i].k===k) return STAGES[i]; } return null; }
+  function chipByKey(k){ for(var i=0;i<CHIPS.length;i++){ if(CHIPS[i].k===k) return CHIPS[i]; } return null; }
+  function flagByKey(k){ for(var i=0;i<FLAGS.length;i++){ if(FLAGS[i].k===k) return FLAGS[i]; } return null; }
+  function derive(r){
+    r=r||{};
+    var impress=num(r.impress), enter=num(r.enter), goods=num(r.goodsExpose),
+        click=num(r.click), deals=num(r.deals), gmv=num(r.gmv),
+        stay=num(r.stay), min=num(r.minutes), refund=num(r.refund);
+    return {impress:impress,enter:enter,goodsExpose:goods,click:click,deals:deals,gmv:gmv,stay:stay,minutes:min,
+      enterRate:div(enter,impress),goodsRate:div(goods,enter),clickRate:div(click,goods),
+      convRate:div(deals,click),overall:div(deals,enter),aov:div(gmv,deals),uv:div(gmv,enter),
+      gph:(gmv!==null&&min>0)? gmv/(min/60):null,
+      refund:(refund===null?null:refund/100)};
+  }
+  function statusOf(k,v){
+    if(v===null||v===undefined) return null;
+    var t=TH[k];
+    if(t.reverse) return v<=t.good?"good":(v<=t.bad?"warn":"bad");
+    return v>=t.good?"good":(v>=t.bad?"warn":"bad");
+  }
+  function fmt(k,v){
+    if(v===null||v===undefined) return "—";
+    if(k==="stay") return Math.round(v)+" 秒";
+    return (v*100).toFixed(1)+"%";
+  }
+  function medianBase(recs){
+    if(!recs || recs.length<3) return null;
+    var fields=["impress","enter","stay","goodsExpose","click","deals","gmv","minutes","refund"];
+    var out={name:"近10场中位数",date:""};
+    fields.forEach(function(f){
+      var vals=[];
+      recs.slice(0,10).forEach(function(r){ var v=num(r[f]); if(v!==null) vals.push(v); });
+      if(vals.length){ vals.sort(function(a,b){return a-b;}); out[f]=String(vals[Math.floor(vals.length/2)]); }
+    });
+    return out;
+  }
+  function decompose(d,b){
+    if(!b||!d.gmv||!b.gmv) return null;
+    var f=div(d.enter,b.enter), c=div(d.overall,b.overall), a=div(d.aov,b.aov);
+    if(f===null||c===null||a===null||f<=0||c<=0||a<=0) return null;
+    var lf=Math.log(f), lc=Math.log(c), la=Math.log(a), s=lf+lc+la;
+    var dom=null;
+    if(Math.abs(s)>=0.02){
+      var abs=[Math.abs(lf),Math.abs(lc),Math.abs(la)];
+      var mx=Math.max(abs[0],abs[1],abs[2]);
+      dom = abs[0]===mx?0:(abs[1]===mx?1:2);
+    }
+    return {f:f-1,c:c-1,a:a-1,total:Math.exp(s)-1,lf:lf,lc:lc,la:la,s:s,dom:dom};
+  }
+  function diagnose(rec,baseRec,chips,flags){
+    chips=chips||[]; flags=flags||[];
+    var d=derive(rec), b=baseRec?derive(baseRec):null;
+    var rows=[];
+    STAGES.forEach(function(st){
+      var k=st.k, v=d[k];
+      if(v===null||v===undefined) return;
+      var t=TH[k], status=statusOf(k,v);
+      var row={k:k,label:t.label,owner:st.owner,value:v,status:status,reverse:!!t.reverse,base:(b?b[k]:null),gap:null,impact:null,score:0,st:st};
+      if(b && b[k]!==null && b[k]>0){
+        row.gap = t.reverse ? (v-b[k])/b[k] : (b[k]-v)/b[k];
+        if(MUL.indexOf(k)>=0 && v>0 && d.gmv!==null){ var im=d.gmv*(b[k]/v-1); if(im>0) row.impact=im; }
+      }
+      if(status && status!=="good"){
+        row.score = (row.impact!==null && isFinite(row.impact)) ? row.impact : (t.reverse ? (v-t.bad)/t.bad : (t.bad-v)/t.bad);
+      }
+      rows.push(row);
+    });
+    var leaks=rows.filter(function(r){ return r.status && r.status!=="good"; });
+    leaks.sort(function(a,b2){ return b2.score-a.score; });
+    var ratio=null;
+    if(b && MUL.every(function(k){ return b[k]&&d[k]&&d[k]>0; })){
+      ratio=1; MUL.forEach(function(k){ ratio *= b[k]/d[k]; });
+    }
+    var flagMsgs=[];
+    flags.forEach(function(f){ var F=flagByKey(f); if(F) flagMsgs.push(F); });
+    var rxs=[];
+    if(flagMsgs.length){
+      rxs.push({badge:"主改",name:"排雷",w:"现在",t:flagMsgs[0].msg,impact:null,verify:"处理完再复跑本场数据"});
+    }
+    var main=leaks[0]||null;
+    if(main){
+      var acts=main.st.acts||[];
+      var n=flagMsgs.length?1:2;
+      acts.slice(0,n).forEach(function(a,i){
+        rxs.push({badge: flagMsgs.length ? (i===0?"次改":"备选") : (i===0?"主改":"备选"), name:main.label, w:a.w, t:a.t, impact:(i===0?main.impact:null), verify:main.st.verify});
+      });
+    }
+    var second=null;
+    for(var li=0; li<leaks.length; li++){ if(!main || leaks[li].k!==main.k){ second=leaks[li]; break; } }
+    if(second && second.st.acts && second.st.acts[0]){
+      rxs.push({badge:"备选",name:second.label,w:second.st.acts[0].w,t:second.st.acts[0].t,impact:second.impact,verify:second.st.verify});
+    }
+    return {d:d,b:b,rows:rows,leaks:leaks,main:main,ratio:ratio,decomp:decompose(d,b),flagMsgs:flagMsgs,rxs:rxs.slice(0,4),chips:chips,flags:flags};
+  }
+  globalThis.FDE={num:num,div:div,derive:derive,statusOf:statusOf,diagnose:diagnose,TH:TH,MUL:MUL,fmt:fmt,STAGES:STAGES,CHIPS:CHIPS,FLAGS:FLAGS,medianBase:medianBase,decompose:decompose};
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var F=globalThis.FDE, TH=F.TH;
+  var STORE="fdet.records.v1";
+  var records=[], currentId=null, LAST=null;
+  var DEMO_BASE={minutes:"240",impress:"870000",enter:"80000",stay:"80",goodsExpose:"44000",click:"2860",deals:"200",gmv:"140000",refund:"15"};
+  var FIELDS=[
+    {k:"name",l:"场次名",type:"text",ph:"如 12/07 晚场",full:true},
+    {k:"date",l:"日期",type:"date"},
+    {k:"minutes",l:"开播时长",type:"text",u:"分钟"},
+    {k:"impress",l:"直播间曝光人数",type:"text",ph:"可填 86万"},
+    {k:"enter",l:"进入直播间人数",type:"text"},
+    {k:"stay",l:"平均停留",type:"text",u:"秒"},
+    {k:"goodsExpose",l:"商品曝光人数",type:"text"},
+    {k:"click",l:"商品点击人数",type:"text"},
+    {k:"deals",l:"成交人数",type:"text"},
+    {k:"gmv",l:"GMV",type:"text",u:"元"},
+    {k:"refund",l:"退款率（可选）",type:"text",u:"%"},
+    {k:"note",l:"备注（选填）",type:"textarea",full:true,ph:"比如：今天换了新主播，第一小时卡顿"}
+  ];
+  var THKEY="fdet.th.v1";
+  var DEFAULTS={};
+  F.STAGES.forEach(function(s){ DEFAULTS[s.k]={good:F.TH[s.k].good,bad:F.TH[s.k].bad}; });
+  var thSrc={};
+  function $(id){ return document.getElementById(id); }
+  function el(k){ return document.getElementsByName(k)[0]; }
+  function fm(n){
+    if(n===null||n===undefined||!isFinite(n)) return "—";
+    if(Math.abs(n)>=10000){ var t=(n/10000).toFixed(1); if(t.slice(-2)===".0") t=t.slice(0,-2); return t+"万"; }
+    var s=String(Math.round(n)), out="", c=0;
+    for(var i=s.length-1;i>=0;i--){ out=s[i]+out; c++; if(c%3===0 && i>0) out=","+out; }
+    return out;
+  }
+  function pl(v){ return (v===null||v===undefined)?"—":(v*100).toFixed(2)+"%"; }
+  function esc(s){ return String(s==null?"":s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split(String.fromCharCode(34)).join("&quot;"); }
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.className="toast on";
+    clearTimeout(t._tm); t._tm=setTimeout(function(){ t.className="toast"; },2200);
+  }
+  function today(){
+    var t=new Date(), p=function(n){ return n<10?("0"+n):(""+n); };
+    return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate());
+  }
+  function thMul(k){ return k==="stay"?1:100; }
+  function thUnit(k){ return k==="stay"?"秒":"%"; }
+  function renderTh(){
+    var h="";
+    F.STAGES.forEach(function(st){
+      var t=F.TH[st.k], mul=thMul(st.k), unit=thUnit(st.k);
+      var src=thSrc[st.k]||"默认";
+      h += `<div class="throw"><div class="thn">${t.label}<em>${src}</em></div>`+
+        `<label>差线 <input class="thin" data-k="${st.k}" data-b="bad" value="${(t.bad*mul).toFixed(1)}"><i>${unit}</i></label>`+
+        `<label>好线 <input class="thin" data-k="${st.k}" data-b="good" value="${(t.good*mul).toFixed(1)}"><i>${unit}</i></label></div>`;
+    });
+    $("thBox").innerHTML=h;
+    $("thNote").textContent="改完点保存，只影响这台电脑。用最近 10 场校准：好线=中位数×1.15，差线=中位数×0.85；退款率反过来，好=×0.9，差=×1.2。";
+  }
+  function applyThInputs(){
+    var els=document.querySelectorAll("#thBox .thin");
+    for(var i=0;i<els.length;i++){
+      var k=els[i].getAttribute("data-k"), b=els[i].getAttribute("data-b");
+      var v=parseFloat(els[i].value);
+      if(!isFinite(v) || !F.TH[k]) continue;
+      F.TH[k][b] = (k==="stay")? v : v/100;
+    }
+  }
+  function thValid(){
+    for(var i=0;i<F.STAGES.length;i++){
+      var st=F.STAGES[i], t=F.TH[st.k];
+      if(st.k==="refund"){ if(t.good>=t.bad) return st.name+"：退款率的好线要低于差线"; }
+      else { if(t.good<=t.bad) return st.name+"：好线要高于差线"; }
+    }
+    return "";
+  }
+  function persistTh(){
+    var v={}, src={};
+    F.STAGES.forEach(function(st){ v[st.k]={good:F.TH[st.k].good,bad:F.TH[st.k].bad}; src[st.k]=thSrc[st.k]||"手动"; });
+    try{ localStorage.setItem(THKEY, JSON.stringify({v:v,src:src})); }catch(e){}
+  }
+  function loadTh(){
+    try{
+      var s=JSON.parse(localStorage.getItem(THKEY)||"null");
+      if(s && s.v){
+        Object.keys(s.v).forEach(function(k){
+          if(F.TH[k]){ F.TH[k].good=s.v[k].good; F.TH[k].bad=s.v[k].bad; thSrc[k]=(s.src&&s.src[k])||"手动"; }
+        });
+      }
+    }catch(e){}
+  }
+  function calibrateTh(){
+    if(records.length<3){ toast("至少保存 3 场才能校准"); return; }
+    var rs=records.slice(0,10);
+    F.STAGES.forEach(function(st){
+      var vals=[];
+      rs.forEach(function(r){ var d=F.derive(r); var v=d[st.k]; if(v!==null&&v!==undefined&&isFinite(v)) vals.push(v); });
+      if(vals.length<3) return;
+      vals.sort(function(a,b){ return a-b; });
+      var m=vals[Math.floor(vals.length/2)];
+      if(st.k==="refund"){ F.TH[st.k].good=Math.round(m*0.9*1000)/1000; F.TH[st.k].bad=Math.round(m*1.2*1000)/1000; }
+      else { F.TH[st.k].good=Math.round(m*1.15*1000)/1000; F.TH[st.k].bad=Math.round(m*0.85*1000)/1000; }
+      thSrc[st.k]="历史校准";
+    });
+    persistTh(); renderTh();
+    if(LAST) run(true);
+    toast("已按最近 "+rs.length+" 场校准");
+  }
+  function resetTh(){
+    F.STAGES.forEach(function(st){ F.TH[st.k].good=DEFAULTS[st.k].good; F.TH[st.k].bad=DEFAULTS[st.k].bad; });
+    thSrc={};
+    try{ localStorage.removeItem(THKEY); }catch(e){}
+    renderTh();
+    if(LAST) run(true);
+    toast("已恢复默认");
+  }
+  function renderFields(){
+    var h="";
+    FIELDS.forEach(function(f){
+      var unit=f.u?(" <i>"+f.u+"</i>"):"";
+      var inner = f.type==="textarea"
+        ? `<textarea name="${f.k}" placeholder="${f.ph||""}"></textarea>`
+        : `<input name="${f.k}" type="${f.type}" placeholder="${f.ph||""}" autocomplete="off">`;
+      h += `<label class="fld${f.full?" full":""}"><span>${f.l}${unit}</span>${inner}</label>`;
+    });
+    $("fields").innerHTML=h;
+    el("date").value=today();
+  }
+  function renderChips(){
+    $("flags").innerHTML=F.FLAGS.map(function(f){ return `<span class="chip" data-flag="${f.k}">${f.l}</span>`; }).join("");
+    $("chips").innerHTML=F.CHIPS.map(function(c){ return `<span class="chip c2" data-chip="${c.k}">${c.l}</span>`; }).join("");
+  }
+  function collect(){
+    var r={};
+    FIELDS.forEach(function(f){ var x=el(f.k); r[f.k]=x?x.value:""; });
+    return r;
+  }
+  function collectChips(){
+    var out=[];
+    var nodes=document.querySelectorAll("#chips .chip.on");
+    for(var i=0;i<nodes.length;i++) out.push(nodes[i].getAttribute("data-chip"));
+    return out;
+  }
+  function collectFlags(){
+    var out=[];
+    var nodes=document.querySelectorAll("#flags .chip.on");
+    for(var i=0;i<nodes.length;i++) out.push(nodes[i].getAttribute("data-flag"));
+    return out;
+  }
+  function persist(){ try{ localStorage.setItem(STORE, JSON.stringify(records)); }catch(e){} }
+  function loadStore(){
+    try{ var s=localStorage.getItem(STORE); records=s?JSON.parse(s):[]; }catch(e){ records=[]; }
+    if(!Array.isArray(records)) records=[];
+  }
+  function priorRecords(){
+    return records.filter(function(r){ return !(currentId && r.id===currentId); });
+  }
+  function getBase(){
+    var v=$("baseSel").value;
+    if(v==="none") return null;
+    if(v==="demo") return DEMO_BASE;
+    if(v==="median") return F.medianBase(records);
+    if(v==="auto") return priorRecords()[0]||null;
+    for(var i=0;i<records.length;i++){ if(records[i].id===v) return records[i]; }
+    return null;
+  }
+  function refreshBase(){
+    var sel=$("baseSel"), keep=sel.value||"auto";
+    var h="";
+    h += `<option value="auto">自动（上一场）</option>`;
+    h += `<option value="median">近 10 场中位数${records.length<3?"（不足 3 场）":""}</option>`;
+    h += `<option value="none">不比较</option>`;
+    h += `<option value="demo">示例基准（演示）</option>`;
+    records.slice(0,10).forEach(function(r){
+      h += `<option value="${r.id}">${esc(r.date||"")} ${esc(r.name||"未命名")}</option>`;
+    });
+    sel.innerHTML=h;
+    sel.value=keep; if(!sel.value) sel.value="auto";
+  }
+  function alertHtml(flagMsgs){
+    if(!flagMsgs.length) return "";
+    var labels=flagMsgs.map(function(f){ return f.l; }).join("、");
+    return `<div class="alert"><b>先排雷：${labels}</b><p>${flagMsgs[0].msg} 处理完再回来复跑本场，下面的结论只作参考。</p></div>`;
+  }
+  function decompHtml(dc){
+    if(!dc) return `<div class="decomp"><p class="dline" style="border:0;padding:0;margin:0">没有基准就没有「量率价」拆解。先保存几场，或者选一个基准。</p></div>`;
+    var rows=[
+      {l:"流量",v:dc.f,lg:dc.lf},
+      {l:"转化",v:dc.c,lg:dc.lc},
+      {l:"客单",v:dc.a,lg:dc.la}
+    ];
+    var h=rows.map(function(r){
+      var pos=r.v>=0;
+      var signed=Math.abs(dc.s)>0.02? (r.lg/dc.s*100) : 0;
+      var share=Math.min(100,Math.abs(signed));
+      var sign=r.v>=0?"+":"";
+      var lbl = !signed ? "—" : (signed>0 ? ("占"+(dc.s<0?"降":"增")+"幅 "+Math.round(signed)+"%") : ("反向抵消 "+Math.round(-signed)+"%"));
+      return `<div class="drow"><span>${r.l}</span><b style="color:${pos?"var(--good)":"var(--bad)"}">${sign}${(r.v*100).toFixed(1)}%</b><div class="dbar"><i class="${pos?"pos":""}" style="width:${share}%"></i></div><em>${lbl}</em></div>`;
+    }).join("");
+    var concl;
+    if(dc.dom===null){
+      concl="三个乘数基本抵消，GMV 持平。别硬找原因，先看下一场是不是稳定。";
+    } else {
+      var names=["流量","转化","客单"];
+      var tips=[
+        "没人来：去修素材和投流，先别动话术。",
+        "来了不买：去修承接和货盘，先看停留和点击。",
+        "买得少：看机制和组合装，客单是被设计出来的。"
+      ];
+      concl="先定性：这场主要是<b>"+names[dc.dom]+"</b>问题。"+tips[dc.dom];
+    }
+    return `<div class="decomp">${h}<p class="dline">${concl}</p></div>`;
+  }
+  function teachHtml(row,chips,isMain){
+    var st=row.st;
+    var cs=(st.causes||[]).slice().sort(function(a,b){
+      var ha=(a.tag && chips.indexOf(a.tag)>=0)?1:0;
+      var hb=(b.tag && chips.indexOf(b.tag)>=0)?1:0;
+      return hb-ha;
+    }).slice(0,3);
+    var cl=cs.map(function(c,i){
+      var hot=(c.tag && chips.indexOf(c.tag)>=0);
+      return `<p class="${hot?"hot":""}">${i+1}. ${hot?"【这次勾了相关变化】":""}${c.t}</p>`;
+    }).join("");
+    return `<details class="teach"${isMain?" open":""}><summary>这环是什么、低了先查什么</summary><div class="teach-body">`+
+      `<p><b>为什么重要</b>${st.why}</p>`+
+      `<p><b>可能原因（按这次的情况排序）</b></p>${cl}`+
+      `<p><b>先看什么</b>${st.check}</p>`+
+      `<p><b>常见误区</b>${st.myth}</p>`+
+      `</div></details>`;
+  }
+  function stageHtml(row,isNew,isMain,chips){
+    var t=TH[row.k], cls=row.status||"";
+    var label={good:"好",warn:"注意",bad:"差"}[row.status]||"—";
+    var w = row.k==="stay" ? Math.min(100,row.value/t.good*100) : (t.reverse?Math.min(100,row.value/t.bad*100):Math.min(100,row.value/t.good*100));
+    var band = t.reverse ? ("≤ "+F.fmt(row.k,t.good)+" 算好，> "+F.fmt(row.k,t.bad)+" 算差") : (F.fmt(row.k,t.bad)+" 以下算差，"+F.fmt(row.k,t.good)+" 以上算好");
+    var meta = `<span>经验线 ${band}</span>`;
+    if(row.base!==null && row.base!==undefined){
+      var dv=row.value-row.base;
+      var unit=row.k==="stay"?" 秒":" 个点";
+      var val=row.k==="stay"?Math.round(dv):(dv*100).toFixed(1);
+      meta += `<span>基准 <em>${F.fmt(row.k,row.base)}</em>（${dv>=0?"+":""}${val}${unit}）</span>`;
+    }
+    if(row.impact!==null && isFinite(row.impact)) meta += `<span class="${row.status==="good"?"":"neg"}">${row.status==="good"?"回到基准":"补齐约"} +¥${fm(row.impact)}</span>`;
+    return `<div class="st${isMain?" hot":""}"><div class="st-h"><b>${row.label}</b><span class="owner">${row.owner}</span><span class="pill ${cls}">${label}</span><span class="v">${F.fmt(row.k,row.value)}</span></div><div class="bar"><i class="${cls}" style="width:${w}%"></i></div><div class="st-m">${meta}</div>${isNew?teachHtml(row,chips,isMain||row.status==="bad"):""}</div>`;
+  }
+  function rxHtml(rx){
+    var money=rx.impact?`<span class="money">≈ +¥${fm(rx.impact)}</span>`:"";
+    return `<div class="rx"><div class="rx-h"><span class="badge${rx.badge==="主改"?"":" alt"}">${rx.badge}</span><b>${rx.name} · ${rx.w}</b>${money}</div><p>${esc(rx.t)}</p><p class="rx-v">验证：${esc(rx.verify||"")}</p></div>`;
+  }
+  function render(res,rec,base,noScroll){
+    LAST={res:res,rec:rec,base:base};
+    var d=res.d, m=res.main, isNew=document.body.classList.contains("newbie");
+    var title, sub;
+    if(res.flagMsgs.length){
+      title="先排雷："+res.flagMsgs[0].l;
+      sub="这场的指标先别拿来优化，处理完再复跑一次。";
+    } else if(m){
+      var t=TH[m.k];
+      title="最大漏点："+m.label+" "+F.fmt(m.k,m.value);
+      var bits=[];
+      if(res.b && res.b[m.k]!==null && res.b[m.k]!==undefined){
+        var delta=m.value-res.b[m.k];
+        if(m.k==="stay") bits.push("基准 "+F.fmt(m.k,res.b[m.k])+"（"+(delta>=0?"+":"")+Math.round(delta)+" 秒）");
+        else bits.push("基准 "+F.fmt(m.k,res.b[m.k])+"（"+(delta>=0?"+":"")+(delta*100).toFixed(1)+" 个点）");
+      } else {
+        bits.push("经验线 "+(t.reverse?"≤ ":"≥ ")+F.fmt(m.k,t.good));
+      }
+      if(m.impact!==null && isFinite(m.impact)) bits.push("这一环补齐约 +¥"+fm(m.impact));
+      sub=bits.join(" · ");
+    } else {
+      title="各环节都在经验线以上";
+      sub=(res.ratio!==null && res.ratio>1)?"而且比基准还高一截，先想想这一场做对了什么、能不能复制。":"没有明显漏点，重点看下一场能不能稳住。";
+    }
+    var kpis = `<div class="kpis">
+      <div class="kpi"><b>${d.gmv===null?"—":("¥"+fm(d.gmv))}</b><span>GMV</span></div>
+      <div class="kpi"><b>${pl(d.overall)}</b><span>进入 → 成交</span></div>
+      <div class="kpi"><b>${d.uv===null?"—":("¥"+d.uv.toFixed(2))}</b><span>UV 产值（元/人）</span></div>
+      <div class="kpi"><b>${d.aov===null?"—":("¥"+fm(d.aov))}</b><span>客单价</span></div>
+    </div>`;
+    var stages=res.rows.map(function(r){ return stageHtml(r,isNew,m && r.k===m.k,res.chips); }).join("");
+    var rxs=res.rxs.map(rxHtml).join("");
+    var totalLine="";
+    if(res.ratio!==null && d.gmv!==null){
+      var gain=d.gmv*(res.ratio-1);
+      totalLine = gain>0
+        ? `<div class="note">全链路回到基准：约 ¥${fm(d.gmv*res.ratio)}（+${fm(gain)}，+${((res.ratio-1)*100).toFixed(0)}%）。按各环节独立线性估算，只当方向参考。</div>`
+        : `<div class="note">本场全链路已经比基准高 ${Math.abs((res.ratio-1)*100).toFixed(0)}%，守住这个状态。</div>`;
+    }
+    if(!isNew){
+      var sg=function(x){ return (x*100>=0?"+":"")+(x*100).toFixed(1)+"%"; };
+      var dl="";
+      if(res.decomp){
+        var dc0=res.decomp, nm0=["流量","转化","客单"];
+        dl = `<p class="dline" style="border:0;padding:0;margin:0 0 10px">量率价：流量 ${sg(dc0.f)} · 转化 ${sg(dc0.c)} · 客单 ${sg(dc0.a)} → <b>${dc0.dom===null?"基本持平":nm0[dc0.dom]+"问题"}</b></p>`;
+      }
+      var vrows=res.rows.map(function(r){
+        var lb={good:"好",warn:"注意",bad:"差"}[r.status]||"—";
+        return `<tr><td>${r.label}</td><td class="mono">${F.fmt(r.k,r.value)}</td><td class="mono">${(r.base!==null&&r.base!==undefined)?F.fmt(r.k,r.base):"—"}</td><td><span class="pill ${r.status}">${lb}</span></td><td>${r.owner}</td><td class="mono">${r.impact?"+¥"+fm(r.impact):"—"}</td></tr>`;
+      }).join("");
+      var f0=res.rxs[0];
+      var vhtml = `${alertHtml(res.flagMsgs)}
+        <div class="verdict"><div class="vtag">本场结论</div><h2>${title}</h2><p>${sub}</p></div>
+        <div class="decide">
+          <div><b>主改（只改这一个）</b><span>${esc(f0?f0.t:"先补数据")}</span></div>
+          <div><b>下一场验证</b><span>${esc(f0?f0.verify:"")}</span></div>
+        </div>
+        ${kpis}
+        ${dl}
+        <div class="sect">六环一览</div>
+        <table class="vt"><thead><tr><th>环节</th><th>本场</th><th>基准</th><th>判定</th><th>责任</th><th>补回≈</th></tr></thead><tbody>${vrows}</tbody></table>
+        <div class="sect">主改与备选</div>
+        ${rxs}
+        ${totalLine}
+        <div class="card-foot"><span>${esc(rec.name||"未命名")} · ${esc(rec.date||"")}</span><span>老手模式 · 只看结论与动作</span></div>`;
+      $("cardBody").innerHTML=vhtml;
+      if(!noScroll && location.search.indexOf("noscroll")<0 && window.innerWidth<900) $("card").scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    var html = `${alertHtml(res.flagMsgs)}
+      <div class="verdict"><div class="vtag">本场诊断</div><h2>${title}</h2><p>${sub}</p></div>
+      ${kpis}
+      <div class="sect">第一层 · 定性：是没人来、来了不买、还是买得少</div>
+      ${decompHtml(res.decomp)}
+      <div class="sect">第二层 · 定位：六环漏在哪</div>
+      <div class="stages">${stages}</div>
+      <div class="sect">第三层 · 处方：主改只有一个，其余是备选</div>
+      ${rxs}
+      ${totalLine}
+      <div class="card-foot"><span>${esc(rec.name||"未命名")} · ${esc(rec.date||"")}</span><span>规则引擎本地计算 · 阈值非官方</span></div>`;
+    $("cardBody").innerHTML=html;
+    if(!noScroll && location.search.indexOf("noscroll")<0 && window.innerWidth<900) $("card").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function shareText(){
+    if(!LAST) return "";
+    var d=LAST.res.d, r=LAST.rec, res=LAST.res, L=[];
+    L.push("【"+(r.name||"本场")+" "+(r.date||"")+"】GMV "+(d.gmv===null?"—":("¥"+fm(d.gmv)))+" · 进入→成交 "+pl(d.overall));
+    if(res.decomp){
+      var dc=res.decomp;
+      var names=["流量","转化","客单"];
+      L.push("先定性：主要是"+(dc.dom===null?"持平":names[dc.dom])+"问题（流量 "+((dc.f*100>=0?"+":"")+(dc.f*100).toFixed(1))+"%，转化 "+((dc.c*100>=0?"+":"")+(dc.c*100).toFixed(1))+"%，客单 "+((dc.a*100>=0?"+":"")+(dc.a*100).toFixed(1))+"%）");
+    }
+    if(res.flagMsgs.length) L.push("先排雷："+res.flagMsgs.map(function(f){return f.l;}).join("、"));
+    if(res.main) L.push("最大漏点："+res.main.label+" "+F.fmt(res.main.k,res.main.value)+(res.b&&res.b[res.main.k]!==null?("（基准 "+F.fmt(res.main.k,res.b[res.main.k])+"）"):""));
+    L.push("先改这三条：");
+    res.rxs.forEach(function(x,i){ L.push((i+1)+". "+x.t); });
+    if(res.ratio!==null && d.gmv!==null) L.push("参考：全链路回到基准约 ¥"+fm(d.gmv*res.ratio));
+    return L.join("\n");
+  }
+  function promptText(){
+    if(!LAST) return "";
+    var r=LAST.rec, d=LAST.res.d, res=LAST.res, L=[];
+    L.push("你是抖音直播运营复盘教练，带过店播团队。下面是一场直播的数据和我的初步诊断，请往下推：");
+    L.push("1) 最大漏点的 3 个可能原因，按概率排序，要能对应到可查的数据；");
+    L.push("2) 今晚或下一场只改一个变量的话，先改哪个，为什么；");
+    L.push("3) 下一场看哪两个数就能验证判断对不对。不要泛泛而谈。");
+    L.push("");
+    L.push("【场次】"+(r.name||"")+" "+(r.date||"")+"，时长 "+(r.minutes||"?")+" 分钟");
+    L.push("【原始】曝光 "+r.impress+"，进入 "+r.enter+"，平均停留 "+r.stay+" 秒，商品曝光 "+r.goodsExpose+"，商品点击 "+r.click+"，成交 "+r.deals+"，GMV "+r.gmv+(r.refund?("，退款率 "+r.refund+"%"):""));
+    L.push("【推算】进入率 "+pl(d.enterRate)+"，商品曝光率 "+pl(d.goodsRate)+"，点击率 "+pl(d.clickRate)+"，成交率 "+pl(d.convRate)+"，进入→成交 "+pl(d.overall)+"，客单价 "+(d.aov?("¥"+fm(d.aov)):"—"));
+    if(res.chips.length) L.push("【这场变化】"+res.chips.map(function(k){ var c=null; F.CHIPS.forEach(function(x){ if(x.k===k) c=x.l; }); return c||k; }).join("、"));
+    if(res.flags.length) L.push("【异常】"+res.flags.map(function(k){ var c=null; F.FLAGS.forEach(function(x){ if(x.k===k) c=x.l; }); return c||k; }).join("、"));
+    if(res.decomp){ var dc=res.decomp, nm=["流量","转化","客单"]; L.push("【我的初判】主要是"+(dc.dom===null?"持平":nm[dc.dom])+"问题"); }
+    if(res.main) L.push("【漏点】"+res.main.label+"（"+F.fmt(res.main.k,res.main.value)+"）");
+    if(r.note) L.push("【现场备注】"+r.note);
+    return L.join("\n");
+  }
+  function copyText(t){
+    if(!t){ toast("先点「出诊断」"); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast("已复制"); }, function(){ fb(t); });
+    } else fb(t);
+  }
+  function fb(t){
+    var ta=document.createElement("textarea");
+    ta.value=t; ta.style.position="fixed"; ta.style.left="-9999px";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("已复制"); }catch(e){ toast("复制失败，手动选一下"); }
+    document.body.removeChild(ta);
+  }
+  function save(){
+    if(!LAST){ toast("先点「出诊断」"); return; }
+    if(!F.num(LAST.rec.enter)){ toast("至少填进入直播间人数"); return; }
+    var rec=Object.assign({},LAST.rec);
+    rec.id="r"+Date.now();
+    rec.ts=Date.now();
+    rec.chips=LAST.res.chips;
+    rec.flags=LAST.res.flags;
+    rec.overall=LAST.res.d.overall;
+    rec.main=LAST.res.main?LAST.res.main.label:"";
+    records.unshift(rec);
+    if(records.length>60) records=records.slice(0,60);
+    currentId=rec.id;
+    persist(); refreshBase(); $("baseSel").value="auto"; renderHist(); toast("已保存这一场");
+  }
+  function renderHist(){
+    $("histCount").textContent = records.length ? (records.length+" 场") : "还没有记录";
+    var box=$("hist");
+    if(!records.length){
+      box.innerHTML=`<div class="dim" style="padding:4px 0">出完诊断点「保存本场」，这里会累积历史，下次就能跟上一场比。</div>`;
+      $("spark").innerHTML="";
+      return;
+    }
+    var rowsHtml=records.map(function(r){
+      var g=F.num(r.gmv);
+      return `<tr><td class="mono">${esc(r.date||"")}</td><td>${esc(r.name||"未命名")}</td><td class="mono">${g===null?"—":("¥"+fm(g))}</td><td class="mono">${pl(r.overall)}</td><td>${esc(r.main||"—")}</td><td><button class="mini" data-load="${r.id}">载入</button><button class="mini" data-del="${r.id}">删除</button></td></tr>`;
+    }).join("");
+    box.innerHTML=`<table><thead><tr><th>日期</th><th>场次</th><th>GMV</th><th>进入→成交</th><th>最大漏点</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    var last=records.slice(0,12).reverse(), max=0;
+    last.forEach(function(r){ var v=F.num(r.gmv)||0; if(v>max) max=v; });
+    var sp=last.map(function(r){
+      var v=F.num(r.gmv)||0, h=max?Math.max(3,Math.round(v/max*34)):3;
+      var on=(records[0] && r.id===records[0].id)?"on":"";
+      return `<i class="${on}" style="height:${h}px" title="${esc(r.date||"")} ¥${fm(v)}"></i>`;
+    }).join("");
+    $("spark").innerHTML=sp;
+  }
+  function fill(rec){
+    FIELDS.forEach(function(f){ var x=el(f.k); if(x) x.value=(rec[f.k]!==undefined && rec[f.k]!==null)?rec[f.k]:""; });
+  }
+  function setChips(arr){
+    var nodes=document.querySelectorAll("#chips .chip");
+    for(var i=0;i<nodes.length;i++){
+      var k=nodes[i].getAttribute("data-chip");
+      if((arr||[]).indexOf(k)>=0) nodes[i].classList.add("on"); else nodes[i].classList.remove("on");
+    }
+  }
+  function setFlags(arr){
+    var nodes=document.querySelectorAll("#flags .chip");
+    for(var i=0;i<nodes.length;i++){
+      var k=nodes[i].getAttribute("data-flag");
+      if((arr||[]).indexOf(k)>=0) nodes[i].classList.add("on"); else nodes[i].classList.remove("on");
+    }
+  }
+  function loadRec(id){
+    for(var i=0;i<records.length;i++){
+      if(records[i].id===id){
+        currentId=id; fill(records[i]); setChips(records[i].chips); setFlags(records[i].flags);
+        $("baseSel").value="auto"; run(true); toast("已载入，可以直接改数重跑"); return;
+      }
+    }
+  }
+  function run(noScroll){
+    var rec=collect();
+    var enter=F.num(rec.enter), imp=F.num(rec.impress);
+    if(!enter){ toast("先填进入直播间人数"); return; }
+    if(imp!==null && enter>imp){ toast("进入人数比曝光还多，先检查口径"); return; }
+    var base=getBase();
+    var res=F.diagnose(rec,base,collectChips(),collectFlags());
+    render(res,rec,base,noScroll);
+  }
+  renderFields();
+  renderChips();
+  loadStore();
+  loadTh();
+  renderTh();
+  refreshBase();
+  renderHist();
+  $("btnRun").addEventListener("click",function(){ run(); });
+  $("btnSave").addEventListener("click",save);
+  $("btnPrint").addEventListener("click",function(){ window.print(); });
+  $("btnCopy").addEventListener("click",function(){ copyText(shareText()); });
+  $("btnAI").addEventListener("click",function(){ copyText(promptText()); });
+  $("btnDemo").addEventListener("click",function(){
+    fill({name:"示例 12/07 晚场",date:today(),minutes:240,impress:780000,enter:82000,stay:72,goodsExpose:42000,click:1700,deals:112,gmv:65000,refund:18,note:""});
+    setChips(["cover"]); setFlags([]);
+    $("baseSel").value="demo"; run();
+  });
+  $("btnClear").addEventListener("click",function(){
+    FIELDS.forEach(function(f){ var x=el(f.k); if(x) x.value=""; });
+    el("date").value=today(); setChips([]); setFlags([]);
+    LAST=null; currentId=null;
+    $("cardBody").innerHTML=`<div class="empty">填左边的数据，点「出诊断」。<br>第一次用可以先点「填示例」，看看它怎么想。<br><span class="dim">没有历史场次也能用，会按经验线判。</span></div>`;
+  });
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){
+      c.classList.toggle("on");
+      if(LAST) run(true);
+    });
+  });
+  $("baseSel").addEventListener("change",function(){ if(LAST) run(true); });
+  $("btnThSave").addEventListener("click",function(){
+    var old={};
+    F.STAGES.forEach(function(st){ old[st.k]={good:F.TH[st.k].good,bad:F.TH[st.k].bad}; });
+    applyThInputs();
+    var err=thValid();
+    if(err){ F.STAGES.forEach(function(st){ F.TH[st.k].good=old[st.k].good; F.TH[st.k].bad=old[st.k].bad; }); toast(err); return; }
+    F.STAGES.forEach(function(st){ thSrc[st.k]="手动"; });
+    persistTh(); renderTh();
+    if(LAST) run(true);
+    toast("阈值已保存");
+  });
+  $("btnThCal").addEventListener("click",calibrateTh);
+  $("btnThReset").addEventListener("click",resetTh);
+  $("hist").addEventListener("click",function(e){
+    var t=e.target;
+    if(t.dataset && t.dataset.load) loadRec(t.dataset.load);
+    else if(t.dataset && t.dataset.del){
+      if(confirm("删掉这一场？")){
+        records=records.filter(function(r){ return r.id!==t.dataset.del; });
+        persist(); refreshBase(); renderHist(); toast("已删除");
+      }
+    }
+  });
+  var tabs=document.querySelectorAll(".tabs button");
+  for(var ti=0;ti<tabs.length;ti++){
+    tabs[ti].addEventListener("click",function(){
+      var name=this.getAttribute("data-tab");
+      for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle("on", tabs[j]===this);
+      ["diag","how","hist","rules"].forEach(function(x){ $("tab-"+x).classList.toggle("hidden", x!==name); });
+    });
+  }
+  $("mNew").addEventListener("click",function(){
+    document.body.classList.add("newbie");
+    $("mNew").classList.add("on"); $("mVet").classList.remove("on");
+    $("modeHint").textContent="新手模式：每个环节都解释「为什么、怎么查」，适合刚上手。";
+    try{ localStorage.setItem("fdet.mode","new"); }catch(e){}
+    if(LAST) render(LAST.res,LAST.rec,LAST.base,true);
+  });
+  $("mVet").addEventListener("click",function(){
+    document.body.classList.remove("newbie");
+    $("mVet").classList.add("on"); $("mNew").classList.remove("on");
+    $("modeHint").textContent="老手模式：一张表加主改和验证，解释都收起来了。";
+    try{ localStorage.setItem("fdet.mode","vet"); }catch(e){}
+    if(LAST) render(LAST.res,LAST.rec,LAST.base,true);
+  });
+  if(location.search.indexOf("tab=how")>=0){ document.querySelectorAll(".tabs button")[1].click(); }
+  else if(location.search.indexOf("tab=hist")>=0){ document.querySelectorAll(".tabs button")[2].click(); }
+  else if(location.search.indexOf("tab=rules")>=0){ document.querySelectorAll(".tabs button")[3].click(); }
+  if(location.search.indexOf("demo")>=0){
+    fill({name:"示例 12/07 晚场",date:today(),minutes:240,impress:780000,enter:82000,stay:72,goodsExpose:42000,click:1700,deals:112,gmv:65000,refund:18,note:"换了封面主图，投流没动"});
+    setChips(["cover"]); setFlags([]);
+    $("baseSel").value="demo"; run();
+  }
+  try{ if(localStorage.getItem("fdet.mode")==="vet") $("mVet").click(); }catch(e){}
+  if(location.search.indexOf("vet")>=0){ $("mVet").click(); }
+  document.addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey) && e.key==="Enter"){ e.preventDefault(); run(); }
+  });
+})();
+</script>
+</body>
+</html>
